@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Pick a game</title>
+<meta name="claude:search" content="A 3D main menu for three browser games made with three.js: Grumble Grand Prix (kart racer), Red Meridian (cover shooter) and Last Truck Out (rescue choices). A turntable shows a small 3D world for each game. Swipe, tap a name or use the arrow keys to choose, then press Play.">
+<meta name="description" content="Three free 3D games to play in your browser, on phone or laptop.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23e3122d'/><path d='M11 7l14 9-14 9z' fill='%23fff4e0'/></svg>">
+<style>
+@font-face{font-family:Titan;src:url(menu/fonts/titan-one.woff2) format('woff2')}
+@font-face{font-family:Dela;src:url(menu/fonts/dela.woff2) format('woff2')}
+@font-face{font-family:Saira;src:url(menu/fonts/saira.woff2) format('woff2')}
+@font-face{font-family:Atk;font-weight:400;src:url(menu/fonts/atkinson-400.woff2) format('woff2')}
+@font-face{font-family:Atk;font-weight:700;src:url(menu/fonts/atkinson-700.woff2) format('woff2')}
+/* The whole screen takes the colour of the chosen game */
+body{--bg:#36b9e6;--ink:#1d1233;--go:#1d1233;--on:#c8f23a}
+body[data-g="1"]{--bg:#e3122d;--ink:#fff4e0;--go:#fff4e0;--on:#1a1020}
+body[data-g="2"]{--bg:#47180c;--ink:#ffeeda;--go:#ffb03a;--on:#2a0f08}
+*{box-sizing:border-box;min-width:0;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.45 Atk,system-ui,sans-serif;transition:background-color .6s,color .4s;-webkit-user-select:none;user-select:none}
+a,button{font:inherit;color:inherit;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+[hidden]{display:none!important}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+main{position:fixed;inset:0;display:flex;flex-direction:column;pointer-events:none;padding:calc(18px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
+main a,main button{pointer-events:auto}
+h1{font-size:18px;font-weight:700}
+article{margin:auto 0 18px}
+h2{font-weight:400;font-size:clamp(42px,12.4vw,70px);line-height:.98;text-wrap:balance}
+.f0{font-family:Titan,sans-serif}.f1{font-family:Dela,sans-serif}.f2{font-family:Saira,sans-serif}
+h2.f1{font-size:clamp(34px,10.4vw,64px)}h2.f2{font-size:clamp(50px,15vw,84px);line-height:.88}
+article p{margin:10px 0 16px;max-width:34ch}
+.play{display:inline-grid;place-items:center;min-width:170px;min-height:58px;padding:6px 34px;background:var(--go);color:var(--on);border-radius:12px;font-weight:700;font-size:22px;text-decoration:none}
+.play:active{transform:scale(.97)}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+nav button{background:none;border:0;border-top:4px solid color-mix(in srgb,var(--ink) 32%,transparent);padding:10px 0 6px;min-height:58px;text-align:left;font-size:15px;line-height:1.12;cursor:pointer}
+nav button[aria-current=true]{border-color:var(--ink)}
+nav .f1{font-size:12.5px}nav .f2{font-size:18px}
+@media(min-width:800px) and (min-aspect-ratio:1/1){main{padding-left:5vw;padding-right:5vw;padding-top:30px;padding-bottom:24px}article{margin:auto 0;max-width:31vw}h2{font-size:clamp(40px,5.3vw,96px)}h2.f1{font-size:clamp(34px,4.7vw,84px)}h2.f2{font-size:clamp(54px,7vw,124px)}article p{font-size:20px;margin:16px 0 24px}nav button{font-size:20px}nav .f1{font-size:17px}nav .f2{font-size:24px}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){main{padding-top:12px;padding-bottom:8px}h1{font-size:15px}article{max-width:36vw;margin:auto 0}h2,h2.f1{font-size:32px}h2.f2{font-size:42px}article p{margin:6px 0 10px;font-size:15px}.play{min-height:46px}nav button{min-height:44px;padding:6px 0 0;font-size:15px}nav button br{display:none}nav .f1{font-size:13px}nav .f2{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body data-g="0">
+<canvas id="gl" aria-hidden="true"></canvas>
+<main>
+ <h1>Pick a game</h1>
+ <article><h2 class="f0">Grumble Grand Prix</h2><p>Race fantasy monsters over four wild tracks. Drift, grab items and cause trouble.</p><a class="play" href="grumble-grand-prix/index.html" aria-label="Play Grumble Grand Prix">Play</a></article>
+ <article hidden><h2 class="f1">Red<br>Meridian</h2><p>One gang, four stages. Take cover, reload and bring down the Baron.</p><a class="play" href="red-meridian/index.html" aria-label="Play Red Meridian">Play</a></article>
+ <article hidden><h2 class="f2">Last<br>Truck Out</h2><p>The region is burning and you have four seats. Decide who gets one.</p><a class="play" href="last-truck-out/index.html" aria-label="Play Last Truck Out">Play</a></article>
+ <nav aria-label="Games"><button class="f0">Grumble<br> Grand Prix</button><button class="f1">Red<br> Meridian</button><button class="f2">Last<br> Truck Out</button></nav>
+</main>
+<script>
+/* Choosing a game. Kept apart from the 3D, so the menu still works if 3D can't start. */
+{
+  const arts = [...document.querySelectorAll('article')], tabs = [...document.querySelectorAll('nav button')];
+  const menu = window.MENU = { g: 0, turn: 0, drag: 0 };          // turn counts up or down without wrapping, so the table spins the short way
+  menu.go = d => {
+    menu.turn += d; menu.g = ((menu.turn % 3) + 3) % 3; document.body.dataset.g = menu.g;
+    arts.forEach((a, i) => a.hidden = i !== menu.g); tabs.forEach((b, i) => b.setAttribute('aria-current', i === menu.g));
+    try { localStorage.setItem('menu.last', menu.g); } catch (e) { }
+  };
+  menu.pick = i => { let d = i - menu.g; if (d === 2) d = -1; if (d === -2) d = 1; menu.go(d); };
+  tabs.forEach((b, i) => b.onclick = () => menu.pick(i));
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') menu.go(1); else if (e.key === 'ArrowLeft') menu.go(-1);
+    else if (e.key === 'Enter' && !e.target.closest('a,button')) arts[menu.g].querySelector('a').click();
+  });
+  const c = document.getElementById('gl'); let x0 = null;
+  c.onpointerdown = e => { x0 = e.clientX; c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => { if (x0 !== null) menu.drag = (e.clientX - x0) / innerWidth; };
+  c.onpointerup = c.onpointercancel = e => { if (x0 === null) return; const d = e.clientX - x0; x0 = null; menu.drag = 0; if (Math.abs(d) > 40) menu.go(d < 0 ? 1 : -1); };
+  let last = 0; try { last = +localStorage.getItem('menu.last') || 0; } catch (e) { }
+  menu.go(0); if (last > 0 && last < 3) menu.pick(last);
+}
+</script>
+<script src="menu/menu.js"></script>
+</body></html>
