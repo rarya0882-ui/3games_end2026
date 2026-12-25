@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Grumble Grand Prix</title>
+<meta name="claude:search" content="A 3D kart racing game made with Three.js, in the spirit of 1990s console kart racers. Pick one of eight fantasy monsters and race seven computer rivals on four stages: a tropical volcano beach, a haunted castle by moonlight, a snowy mountain with an ice cave, and an outer space track. Drift for boosts, collect items, choose easy, medium or hard, and play a Grand Prix for points or a single race, with touch buttons or a keyboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@700;900&display=swap">
+<style>
+/* Aubergine ink, slime lime for "go", coral for "you". Chunky toy lettering. */
+:root{color-scheme:dark;--ink:#1d1233;--panel:#2b1b4a;--line:#4b3577;--lime:#c8f23a;--coral:#ff5f45;--sun:#ffcf3f;--pale:#f6f0ff;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--pale);font:700 16px/1.4 Nunito,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+h1,h2,.d{font-family:"Titan One",Nunito,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.btn{min-height:52px;padding:10px 26px;border-radius:16px;background:var(--lime);color:var(--ink);font:400 21px/1.1 "Titan One",Nunito,sans-serif;box-shadow:0 5px 0 #7f9e12}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #7f9e12}
+.btn.alt{background:var(--pale);box-shadow:0 5px 0 #a497c4}.btn.alt:active{box-shadow:0 1px 0 #a497c4}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="gl" aria-label="Race view"></canvas>
+
+<style>
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(16px + var(--st)) calc(20px + var(--sr)) calc(18px + var(--sb)) calc(20px + var(--sl));overflow-y:auto;touch-action:pan-y}
+#title{justify-content:space-between;align-items:center;text-align:center}
+#title h1{font-size:clamp(46px,11vmin,104px);color:var(--lime);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;margin-top:3vh;transform:rotate(-3deg);text-shadow:0 8px 0 var(--ink)}
+#title .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+#title p{margin:14px 0 0;padding:5px 14px;border-radius:10px;background:var(--ink)}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--ink);z-index:20}
+#load h2{font-size:34px;color:var(--lime)}
+</style>
+<div id="load" role="status"><h2>Grumble Grand Prix</h2><p id="loadmsg">Waking the monsters…</p></div>
+<section class="screen" id="title" hidden>
+ <h1>Grumble<br>Grand Prix</h1>
+ <div><div class="row"><button class="btn" id="bGP">Grand Prix</button><button class="btn alt" id="bOne">Single race</button><a class="btn alt" href="../index.html" style="text-decoration:none;display:grid;place-items:center">All games</a></div>
+ <p id="help"></p></div>
+</section>
+
+<style>
+.solid{background:var(--ink)}
+.bar{display:flex;align-items:center;gap:14px;margin-bottom:12px}.bar h2{font-size:clamp(24px,5vmin,36px);flex:1}
+.back{width:48px;height:48px;border-radius:14px;background:var(--panel);font:400 24px/1 "Titan One",sans-serif}
+.wrap{width:100%;max-width:1040px;margin:auto}
+#racers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.rc{background:var(--panel);border-radius:16px;padding:4px 4px 9px;border:4px solid transparent;text-align:center;line-height:1.1}
+.rc img{width:100%;aspect-ratio:1.15;object-fit:contain;display:block;pointer-events:none}
+.rc[aria-pressed=true]{border-color:var(--lime);background:#432b70}
+.under{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:16px;align-items:end}
+.stat{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:8px;margin:5px 0}
+.stat i{display:block;height:12px;border-radius:6px;background:var(--panel);overflow:hidden}.stat b{display:block;height:100%;background:var(--sun);border-radius:6px;transition:width .2s}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--panel);padding:6px;border-radius:16px;margin-bottom:14px}
+.seg button{min-height:46px;border-radius:11px;background:none}.seg button[aria-pressed=true]{background:var(--pale);color:var(--ink)}
+.under .btn{width:100%}
+#stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.sg{border-radius:18px;padding:14px;text-align:left;color:#fff;display:flex;gap:12px;align-items:center;border:4px solid transparent}
+.sg canvas{width:92px;height:92px;flex:none}.sg b{font:400 20px/1.1 "Titan One",sans-serif;display:block}.sg small{font-size:14px}
+</style>
+<section class="screen solid" id="pick" hidden><div class="wrap">
+ <div class="bar"><button class="back" id="pBack" aria-label="Back">‹</button><h2>Choose your monster</h2></div>
+ <div id="racers"></div>
+ <div class="under"><div><div class="d" id="rname" style="font-size:26px"></div><div id="rstats"></div></div>
+ <div><div class="seg" id="speed" role="group" aria-label="Speed"><button>Easy</button><button>Medium</button><button>Hard</button></div><button class="btn" id="pGo">Next</button></div></div>
+</div></section>
+<section class="screen solid" id="spick" hidden><div class="wrap">
+ <div class="bar"><button class="back" id="sBack" aria-label="Back">‹</button><h2>Choose a stage</h2></div><div id="stages"></div>
+</div></section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(10px + var(--st)) calc(14px + var(--sr)) 0 calc(14px + var(--sl))}
+#hud .d,.big{paint-order:stroke fill;-webkit-text-stroke:7px var(--ink)}
+#pos{font-size:clamp(50px,13vmin,92px);color:var(--sun)}#pos small{font-size:.42em}
+#tl{position:absolute}#lap{font-size:22px}#time{font-size:18px;font-variant-numeric:tabular-nums}
+#tr{position:absolute;right:calc(12px + var(--sr));display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#tr button{pointer-events:auto;width:46px;height:46px;border-radius:14px;background:var(--ink);font:400 18px/1 "Titan One",sans-serif}
+#map{width:clamp(96px,24vmin,170px);height:clamp(96px,24vmin,170px)}
+#slot{position:absolute;left:50%;top:calc(10px + var(--st));width:74px;height:74px;margin-left:-37px;border-radius:20px;background:var(--ink);border:5px solid var(--pale);padding:6px}
+svg.it{width:100%;height:100%;display:block}
+#msg{position:absolute;left:0;right:0;top:27%;text-align:center;font-size:clamp(44px,15vmin,120px);color:var(--lime)}
+#msg.pop{animation:pop .35s ease-out}@keyframes pop{0%{transform:scale(2.2);opacity:0}}
+#note{position:absolute;left:0;right:0;top:20%;text-align:center;font-size:24px;color:#fff}
+#chg{position:absolute;left:50%;bottom:calc(20px + var(--sb));width:150px;height:12px;margin-left:-75px;border-radius:8px;background:var(--ink);padding:3px}#chg i{display:block;height:100%;width:0;border-radius:5px}
+#touch{position:fixed;inset:0;pointer-events:none}
+#stick{position:absolute;left:0;bottom:0;top:35%;width:50%;pointer-events:auto;touch-action:none}
+#rail{position:absolute;left:calc(22px + var(--sl));bottom:calc(30px + var(--sb));width:150px;height:74px;border-radius:40px;background:#1d1233aa;border:4px solid #ffffff66}
+#rail::before,#rail::after{content:"‹";position:absolute;top:0;left:14px;font:400 40px/58px "Titan One",sans-serif;color:#ffffff99}#rail::after{content:"›";left:auto;right:14px}
+#knob{position:absolute;z-index:1;left:41px;top:3px;width:60px;height:60px;border-radius:50%;background:var(--pale);box-shadow:inset 0 -7px 0 #b5a6d8}
+.tb{position:absolute;pointer-events:auto;border-radius:50%;color:var(--ink);font:400 17px/1 "Titan One",sans-serif;touch-action:none;border:4px solid var(--ink)}
+.tb.on{transform:scale(.92);filter:brightness(1.2)}
+#tD{right:calc(20px + var(--sr));bottom:calc(24px + var(--sb));width:98px;height:98px;background:var(--lime)}
+#tI{right:calc(104px + var(--sr));bottom:calc(98px + var(--sb));width:82px;height:82px;background:var(--pale);padding:10px}
+#tB{right:calc(130px + var(--sr));bottom:calc(20px + var(--sb));width:62px;height:62px;background:var(--coral);font-size:14px}
+.touch #slot{display:none}.touch #chg{bottom:calc(200px + var(--sb))}
+@media(min-aspect-ratio:1/1){.touch #chg{bottom:calc(20px + var(--sb))}}
+</style>
+<div id="hud" hidden>
+ <div id="tl"><div class="d" id="pos">1<small>st</small></div><div class="d" id="lap">Lap 1/3</div><div class="d" id="time">0:00.0</div></div>
+ <div id="slot" aria-label="Item"></div>
+ <div id="tr"><button id="bPause" aria-label="Pause">II</button><canvas id="map" width="340" height="340"></canvas></div>
+ <div class="d" id="note"></div><div class="d" id="msg" aria-live="polite"></div><div id="chg"><i></i></div>
+</div>
+<div id="touch" hidden><div id="stick"><div id="rail"><div id="knob"></div></div></div>
+ <button class="tb" id="tB">Brake</button><button class="tb" id="tI" aria-label="Use item"></button><button class="tb" id="tD">Drift</button></div>
+
+<style>
+.dlg{position:fixed;inset:0;display:grid;place-items:center;background:#1d1233b8;padding:calc(12px + var(--st)) calc(14px + var(--sr)) calc(12px + var(--sb)) calc(14px + var(--sl));overflow:auto;touch-action:pan-y}
+.card{background:var(--ink);border-radius:24px;padding:18px;width:min(100%,460px)}
+.card h2{font-size:30px;margin-bottom:12px;color:var(--lime)}.card .btn{width:100%;margin-top:12px}
+#res ol{list-style:none;margin:0;padding:0}
+#res li{display:grid;grid-template-columns:26px 38px minmax(0,1fr) auto auto;gap:9px;align-items:center;padding:2px 10px;border-radius:11px}
+#res li.me{background:var(--coral);color:#fff}#res img{width:38px;height:33px;object-fit:contain}#res li>:nth-child(n+4){font-variant-numeric:tabular-nums}
+</style>
+<div class="dlg" id="pause" hidden><div class="card"><h2>Paused</h2><button class="btn" id="pzGo">Resume</button><button class="btn alt" id="pzRe">Restart race</button><button class="btn alt" id="pzSnd">Sound: on</button><button class="btn alt" id="pzQuit">Quit to title</button></div></div>
+<div class="dlg" id="res" hidden><div class="card"><h2 id="resT"></h2><ol id="resL"></ol><button class="btn" id="resGo">Next</button></div></div>
+
+<script>addEventListener('error',e=>{const m=document.getElementById('loadmsg');if(m)m.textContent='The game could not start: '+(e.message||'the file game.js is missing. It must be in the same folder as this page.')},true)</script>
+<script src="game.js"></script>
+</body></html>
