@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Grumble Grand Prix</title>
-<meta name="claude:search" content="A 3D kart racing game made with Three.js, in the spirit of 1990s console kart racers. Pick one of eight fantasy monsters and race seven computer rivals on four stages: a tropical volcano beach, a haunted castle by moonlight, a snowy mountain with an ice cave, and an outer space track. Drift for boosts, collect items, choose easy, medium or hard, and play a Grand Prix for points or a single race, with touch buttons or a keyboard.">
+<meta name="claude:search" content="A 3D kart racing game made with Three.js, in the spirit of 1990s console kart racers. Pick one of eight fantasy monsters and race seven computer rivals on eight stages in two cups, from a volcano beach, haunted castle, ice cave and outer space to neon Jakarta, a jungle temple, a candy factory and floating islands. Drift for boosts, collect items, choose easy, medium or hard, and play a Grand Prix for points or a single race, with touch buttons or a keyboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@700;900&display=swap">
 <style>
@@ -28,6 +28,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #title h1{font-size:clamp(46px,11vmin,104px);color:var(--lime);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;margin-top:3vh;transform:rotate(-3deg);text-shadow:0 8px 0 var(--ink)}
 #title .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 #title p{margin:14px 0 0;padding:5px 14px;border-radius:10px;background:var(--ink)}
+#title .qual{display:block;margin:12px auto 0;min-height:44px;padding:6px 20px;border-radius:12px;background:var(--panel);font-weight:900}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--ink);z-index:20}
 #load h2{font-size:34px;color:var(--lime)}
 </style>
@@ -35,7 +36,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 <section class="screen" id="title" hidden>
  <h1>Grumble<br>Grand Prix</h1>
  <div><div class="row"><button class="btn" id="bGP">Grand Prix</button><button class="btn alt" id="bOne">Single race</button><a class="btn alt" href="../index.html" style="text-decoration:none;display:grid;place-items:center">All games</a></div>
- <p id="help"></p></div>
+ <p id="help"></p><button class="qual">Graphics</button></div>
 </section>
 
 <style>
@@ -56,6 +57,9 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
 .sg{border-radius:18px;padding:14px;text-align:left;color:#fff;display:flex;gap:12px;align-items:center;border:4px solid transparent}
 .sg canvas{width:92px;height:92px;flex:none}.sg b{font:400 20px/1.1 "Titan One",sans-serif;display:block}.sg small{font-size:14px}
+.cp{grid-column:1/-1;border-radius:20px;padding:16px;color:#fff;text-align:left;border:4px solid transparent}.cp b{font:400 26px/1.1 "Titan One",sans-serif;display:block}.cp small{font-size:15px}.maps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 8px}.maps canvas{width:100%;max-width:120px;aspect-ratio:1}
+@media(min-width:700px){#stages.cups{grid-template-columns:1fr 1fr}.cp{grid-column:auto}}
+#stages h3{grid-column:1/-1;margin:6px 0 -2px;font:400 20px/1.2 "Titan One",sans-serif;color:var(--lime)}
 </style>
 <section class="screen solid" id="pick" hidden><div class="wrap">
  <div class="bar"><button class="back" id="pBack" aria-label="Back">‹</button><h2>Choose your monster</h2></div>
@@ -64,7 +68,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
  <div><div class="seg" id="speed" role="group" aria-label="Speed"><button>Easy</button><button>Medium</button><button>Hard</button></div><button class="btn" id="pGo">Next</button></div></div>
 </div></section>
 <section class="screen solid" id="spick" hidden><div class="wrap">
- <div class="bar"><button class="back" id="sBack" aria-label="Back">‹</button><h2>Choose a stage</h2></div><div id="stages"></div>
+ <div class="bar"><button class="back" id="sBack" aria-label="Back">‹</button><h2 id="spickT">Choose a stage</h2></div><div id="stages"></div>
 </div></section>
 
 <style>
@@ -72,6 +76,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #hud .d,.big{paint-order:stroke fill;-webkit-text-stroke:7px var(--ink)}
 #pos{font-size:clamp(50px,13vmin,92px);color:var(--sun)}#pos small{font-size:.42em}
 #tl{position:absolute}#lap{font-size:22px}#time{font-size:18px;font-variant-numeric:tabular-nums}
+#fps{margin-top:4px;display:inline-block;padding:1px 9px;border-radius:8px;background:var(--ink);font-size:15px}#fps[hidden]{display:none}
 #tr{position:absolute;right:calc(12px + var(--sr));display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 #tr button{pointer-events:auto;width:46px;height:46px;border-radius:14px;background:var(--ink);font:400 18px/1 "Titan One",sans-serif}
 #map{width:clamp(96px,24vmin,170px);height:clamp(96px,24vmin,170px)}
@@ -95,7 +100,7 @@ svg.it{width:100%;height:100%;display:block}
 @media(min-aspect-ratio:1/1){.touch #chg{bottom:calc(20px + var(--sb))}}
 </style>
 <div id="hud" hidden>
- <div id="tl"><div class="d" id="pos">1<small>st</small></div><div class="d" id="lap">Lap 1/3</div><div class="d" id="time">0:00.0</div></div>
+ <div id="tl"><div class="d" id="pos">1<small>st</small></div><div class="d" id="lap">Lap 1/3</div><div class="d" id="time">0:00.0</div><div id="fps" hidden></div></div>
  <div id="slot" aria-label="Item"></div>
  <div id="tr"><button id="bPause" aria-label="Pause">II</button><canvas id="map" width="340" height="340"></canvas></div>
  <div class="d" id="note"></div><div class="d" id="msg" aria-live="polite"></div><div id="chg"><i></i></div>
@@ -106,12 +111,13 @@ svg.it{width:100%;height:100%;display:block}
 <style>
 .dlg{position:fixed;inset:0;display:grid;place-items:center;background:#1d1233b8;padding:calc(12px + var(--st)) calc(14px + var(--sr)) calc(12px + var(--sb)) calc(14px + var(--sl));overflow:auto;touch-action:pan-y}
 .card{background:var(--ink);border-radius:24px;padding:18px;width:min(100%,460px)}
-.card h2{font-size:30px;margin-bottom:12px;color:var(--lime)}.card .btn{width:100%;margin-top:12px}
+.card h2{font-size:30px;margin-bottom:12px;color:var(--lime)}.card .btn{width:100%;margin-top:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .btn{padding:10px 6px;font-size:18px}
+@media(max-height:480px){.dlg{place-items:start center}#pause .card{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;width:min(100%,560px)}#pause h2,#pause .two{grid-column:1/-1}#pause h2{margin:0}}
 #res ol{list-style:none;margin:0;padding:0}
 #res li{display:grid;grid-template-columns:26px 38px minmax(0,1fr) auto auto;gap:9px;align-items:center;padding:2px 10px;border-radius:11px}
 #res li.me{background:var(--coral);color:#fff}#res img{width:38px;height:33px;object-fit:contain}#res li>:nth-child(n+4){font-variant-numeric:tabular-nums}
 </style>
-<div class="dlg" id="pause" hidden><div class="card"><h2>Paused</h2><button class="btn" id="pzGo">Resume</button><button class="btn alt" id="pzRe">Restart race</button><button class="btn alt" id="pzSnd">Sound: on</button><button class="btn alt" id="pzQuit">Quit to title</button></div></div>
+<div class="dlg" id="pause" hidden><div class="card"><h2>Paused</h2><button class="btn" id="pzGo">Resume</button><button class="btn alt" id="pzRe">Restart race</button><button class="btn alt" id="pzSnd">Sound: on</button><div class="two"><button class="btn alt qual">Graphics</button><button class="btn alt" id="pzFps">Show fps</button></div><button class="btn alt" id="pzQuit">Quit to title</button></div></div>
 <div class="dlg" id="res" hidden><div class="card"><h2 id="resT"></h2><ol id="resL"></ol><button class="btn" id="resGo">Next</button></div></div>
 
 <script>addEventListener('error',e=>{const m=document.getElementById('loadmsg');if(m)m.textContent='The game could not start: '+(e.message||'the file game.js is missing. It must be in the same folder as this page.')},true)</script>
